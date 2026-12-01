@@ -4,6 +4,7 @@ from src.indexing.indexer import Indexer
 from src.storage.index_store import IndexStorage
 from src.retrieval.retriever import Retriever
 from src.dataset_io import save_json, load_json
+from src.evaluation import Evaluator
 from tqdm import tqdm
 import sys
 
@@ -83,5 +84,14 @@ def answer_dataset(student_search_results_path: str, save_directory: str) -> Non
     print(f"student result path: {student_search_results_path}\nSave directory: {save_directory}")
 
 def evaluate(student_search_results_path: str, dataset_path: str) -> None:
-    print(f"student result path: {student_search_results_path}\nDataset path: {dataset_path}")
-    
+    dataset = load_json(dataset_path, RagDataset)
+    student_search_result = load_json(student_search_results_path, StudentSearchResults)
+    evaluator = Evaluator(dataset, student_search_result)
+    stud_k = student_search_result.k
+    depth = set([1, 3, 5, 10, stud_k])
+    sorted_depth = sorted(depth)
+    for k in sorted_depth:
+        if k > stud_k:
+            break
+        print(f"Recall@{k}: {evaluator.calculate_dataset_recall_at_k(k):.3f}")
+

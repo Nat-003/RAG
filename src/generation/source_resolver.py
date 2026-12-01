@@ -1,6 +1,6 @@
 from src.models import Chunk, MinimalSource
 
-class SourceResolverr:
+class SourceResolver:
     def __init__(self, chunks: list[Chunk]) -> None:
         self.chunks: list[Chunk] = chunks
         self.chunk_lookup: dict[tuple[str, int , int], Chunk] = {}
