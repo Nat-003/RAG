@@ -12,7 +12,7 @@ class BM25:
         self.total_documents: int = 0
         self.avgdl: float = 0.0
         self.k1: float = 1.5
-        self.b: float = 0.75
+        self.b: float = 0.25
 
     
     def build(self) -> None:
