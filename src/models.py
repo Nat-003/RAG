@@ -76,3 +76,8 @@ class IndexManifest(BaseModel):
     k1: float = Field(gt=0, allow_inf_nan=False)
     b: float = Field(ge=0, le=1)
     max_chunk_size: int = Field(ge=1, le=2000)
+
+class PromptePackage(BaseModel):
+    messages: list[dict[str, str]] = Field(min_length=1)
+    selected_sources: list[MinimalSource]
+    input_token_count: int = Field(gt=0)
