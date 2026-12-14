@@ -1,5 +1,5 @@
 from transformers import PreTrainedTokenizerBase
-from models import Chunk, PromptePackage, MinimalSource
+from src.models import Chunk, PromptePackage, MinimalSource
 
 class ContextBuilder:
     """Build token-budgeted prompts from retrieved chunks."""
