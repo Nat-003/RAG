@@ -1,0 +1,37 @@
+{
+  "search_results": [
+    {
+      "question_id": "21449c5c-b0cc-43bd-b5a7-beb08fa18b25",
+      "question": "How does vLLM manage GPU memory?",
+      "retrieved_sources": [
+        {
+          "file_path": "data/raw/vllm-0.10.1/examples/offline_inference/rlhf_colocate.py",
+          "first_character_index": 0,
+          "last_character_index": 1256
+        },
+        {
+          "file_path": "data/raw/vllm-0.10.1/vllm/v1/worker/gpu_worker.py",
+          "first_character_index": 9625,
+          "last_character_index": 11545
+        },
+        {
+          "file_path": "data/raw/vllm-0.10.1/examples/offline_inference/rlhf.py",
+          "first_character_index": 0,
+          "last_character_index": 1342
+        },
+        {
+          "file_path": "data/raw/vllm-0.10.1/vllm/config/cache.py",
+          "first_character_index": 865,
+          "last_character_index": 2755
+        },
+        {
+          "file_path": "data/raw/vllm-0.10.1/docs/configuration/optimization.md",
+          "first_character_index": 0,
+          "last_character_index": 1909
+        }
+      ],
+      "answer": "vLLM manages GPU memory by leveraging Ray's placement groups to co-locate training and inference actors on the same GPU bundles, enabling efficient communication between components. This approach minimizes GPU memory usage by avoiding the overhead of NCCL limitations that occur when multiple processes share a single GPU. Additionally, the script demonstrates how to profile and optimize memory usage by adjusting parameters like `gpu_memory_utilization` and `swap_space`."
+    }
+  ],
+  "k": 5
+}

@@ -1,5 +1,5 @@
 from pathlib import Path
-from src.models import MinimalSource, UnansweredQuestion, MinimalSearchResults, StudentSearchResults, RagDataset
+from src.models import MinimalSource, UnansweredQuestion, MinimalSearchResults, StudentSearchResults, RagDataset, Chunk, RetrievedChunk
 from src.indexing.indexer import Indexer
 from src.storage.index_store import IndexStorage
 from src.retrieval.retriever import Retriever
@@ -77,8 +77,50 @@ def search_dataset(dataset_path: str, k: int, save_directory: str, storage_path:
     save_to = Path(save_directory) / Path(dataset_path).name
     save_json(save_to, student_search_results)
 
-def answer(query: str, k: int = 5) -> None:
-    print(f"answer for query: {query}\nTop K: {k}")
+def answer(
+    query: str,
+    output_path: str = "data/output/search_results_and_answer/single_query.json",
+    storage_path: str = "data/processed",
+    k: int = 5,
+) -> None:
+    """Generate a grounded answer using retrieved source chunks."""
+    from transformers import AutoTokenizer, AutoModelForCausalLM
+    from src.generation.context import ContextBuilder
+    from src.generation.generator import Generator
+    from src.models import Chunk, RetrievedChunk
+    from src.models import MinimalAnswer, StudentSearchResultsAndAnswer
+    if query.strip() == "":
+        raise ValueError("Empty query")
+    if k < 0:
+        raise ValueError("Invalid k")
+    index_storage = IndexStorage(Path(storage_path))
+    bm25 = index_storage.load()
+    retriever = Retriever(bm25)
+    retrieved_chunks: list[RetrievedChunk] = retriever.search(query, k)
+    chunk_list: list[Chunk] = []
+    for res in retrieved_chunks:
+        chunk_list.append(res.chunk)
+    tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen3-0.6B")
+    model = AutoModelForCausalLM.from_pretrained("Qwen/Qwen3-0.6B")
+    context_builder = ContextBuilder(tokenizer)
+    package = context_builder.build(query, chunk_list)
+    generator = Generator(tokenizer, model)
+    generated_answer = generator.generate(package)
+    question = UnansweredQuestion(question=query)
+    result = MinimalAnswer(
+        question_id=question.question_id,
+        question=question.question,
+        retrieved_sources=[chunk.source for chunk in chunk_list],
+        answer=generated_answer,
+    )
+    student_result = StudentSearchResultsAndAnswer(
+        search_results=[result],
+        k=k,
+    )
+    save_json(output_path, student_result)
+    print(generated_answer)
+    print(f"Answer saved to {output_path}")
+
 
 def answer_dataset(student_search_results_path: str, save_directory: str) -> None:
     print(f"student result path: {student_search_results_path}\nSave directory: {save_directory}")
