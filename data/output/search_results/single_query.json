@@ -1,33 +1,33 @@
 {
   "search_results": [
     {
-      "question_id": "9544c123-12d4-4c5e-afde-1b2abe207b4b",
-      "question": "gpu memory",
+      "question_id": "3ee8af0d-7f98-4867-bc37-32f3bc62ba9d",
+      "question": "How does vLLM manage GPU memory?",
       "retrieved_sources": [
         {
-          "file_path": "data/raw/vllm-0.10.1/vllm/v1/worker/xpu_worker.py",
-          "first_character_index": 3345,
-          "last_character_index": 5310
-        },
-        {
-          "file_path": "data/raw/vllm-0.10.1/vllm/v1/worker/xpu_worker.py",
-          "first_character_index": 2521,
-          "last_character_index": 3343
-        },
-        {
-          "file_path": "data/raw/vllm-0.10.1/vllm/worker/worker.py",
-          "first_character_index": 11778,
-          "last_character_index": 13562
-        },
-        {
-          "file_path": "data/raw/vllm-0.10.1/vllm/third_party/pynvml.py",
-          "first_character_index": 57938,
-          "last_character_index": 58538
+          "file_path": "data/raw/vllm-0.10.1/examples/offline_inference/rlhf_colocate.py",
+          "first_character_index": 0,
+          "last_character_index": 1256
         },
         {
           "file_path": "data/raw/vllm-0.10.1/vllm/v1/worker/gpu_worker.py",
           "first_character_index": 9625,
           "last_character_index": 11545
+        },
+        {
+          "file_path": "data/raw/vllm-0.10.1/examples/offline_inference/rlhf.py",
+          "first_character_index": 0,
+          "last_character_index": 1342
+        },
+        {
+          "file_path": "data/raw/vllm-0.10.1/vllm/config/cache.py",
+          "first_character_index": 865,
+          "last_character_index": 2755
+        },
+        {
+          "file_path": "data/raw/vllm-0.10.1/docs/configuration/optimization.md",
+          "first_character_index": 0,
+          "last_character_index": 1909
         }
       ]
     }

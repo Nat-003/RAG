@@ -5,6 +5,7 @@ from src.storage.index_store import IndexStorage
 from src.retrieval.retriever import Retriever
 from src.dataset_io import save_json, load_json
 from src.evaluation import Evaluator
+from src.generation.source_resolver import SourceResolver
 from tqdm import tqdm
 import sys
 
@@ -87,7 +88,6 @@ def answer(
     from transformers import AutoTokenizer, AutoModelForCausalLM
     from src.generation.context import ContextBuilder
     from src.generation.generator import Generator
-    from src.models import Chunk, RetrievedChunk
     from src.models import MinimalAnswer, StudentSearchResultsAndAnswer
     if query.strip() == "":
         raise ValueError("Empty query")
@@ -121,9 +121,42 @@ def answer(
     print(generated_answer)
     print(f"Answer saved to {output_path}")
 
+def answer_dataset(
+    student_search_results_path: str,
+    save_directory: str,
+    storage_path: str = "data/processed",
+) -> None:
+    """Generate answers for previously retrieved dataset sources."""
+    from transformers import AutoTokenizer, AutoModelForCausalLM
+    from src.generation.context import ContextBuilder
+    from src.generation.generator import Generator
+    from src.generation.source_resolver import SourceResolver
+    from src.models import MinimalAnswer, StudentSearchResultsAndAnswer
+    dataset = load_json(student_search_results_path, StudentSearchResults)
+    index_storage = IndexStorage(Path(storage_path))
+    bm25 = index_storage.load()
+    source_resolver = SourceResolver(bm25.chunks)
+    tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen3-0.6B")
+    model = AutoModelForCausalLM.from_pretrained("Qwen/Qwen3-0.6B")
+    context_builder = ContextBuilder(tokenizer)
+    generator = Generator(tokenizer, model)
+    answers: list[MinimalAnswer] = []
+    for res in tqdm(dataset.search_results, desc="Generating answers", unit="question"):
+        chunks = [source_resolver.resolve(source) for source in res.retrieved_sources]
+        package = context_builder.build(res.question, chunks)
+        generated_answer = generator.generate(package)
+        result = MinimalAnswer(
+            question_id=res.question_id,
+            question=res.question,
+            retrieved_sources=res.retrieved_sources,
+            answer=generated_answer,
+        )
+        answers.append(result)
+    student_result = StudentSearchResultsAndAnswer(search_results=answers, k=dataset.k)
+    save_to = Path(save_directory) / Path(student_search_results_path).name
+    save_json(save_to, student_result)
+    print(f"Answers saved to {save_to}")
 
-def answer_dataset(student_search_results_path: str, save_directory: str) -> None:
-    print(f"student result path: {student_search_results_path}\nSave directory: {save_directory}")
 
 def evaluate(student_search_results_path: str, dataset_path: str) -> None:
     dataset = load_json(dataset_path, RagDataset)
@@ -136,4 +169,3 @@ def evaluate(student_search_results_path: str, dataset_path: str) -> None:
         if k > stud_k:
             break
         print(f"Recall@{k}: {evaluator.calculate_dataset_recall_at_k(k):.3f}")
-
